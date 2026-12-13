@@ -1073,6 +1073,16 @@ $("#invCopy").onclick=async()=>{try{await navigator.clipboard.writeText(invText(
 if(!HOSTED&&navigator.share){$("#invShare").hidden=false;$("#invShare").onclick=()=>navigator.share({title:"Invoice "+invNoStr(curInv.invNo),text:invText(curInv)}).catch(()=>{})}
 $("#invPrint").onclick=()=>{
   if(HOSTED){invMsg("Printing isn’t available inside Claude. Use Copy text here, or open the Home Screen version to save a PDF.");return}
+  const touch=("ontouchstart" in window)||navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+  if(touch){
+    try{
+      const css=[...document.querySelectorAll("style")].map(x=>x.textContent).join("\n");
+      const doc="<!doctype html><html><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Invoice "+invNoStr(curInv.invNo)+"</title><style>"+css+"</style></head><body style=\"background:#fff;padding:0\"><div class=paper id=invDoc>"+$("#invDoc").innerHTML+"</div><div style=\"text-align:center;margin:18px\"><button onclick=\"window.print()\" style=\"font:600 16px system-ui;padding:12px 22px;border-radius:10px;border:0;background:#004225;color:#fff\">Print / Save as PDF</button></div><style>@media print{div[style*=center]{display:none!important}}</style></body></html>";
+      const u=URL.createObjectURL(new Blob([doc],{type:"text/html"}));
+      const w=window.open(u,"_blank");
+      if(w){invMsg("Invoice opened. Tap Print / Save as PDF, or Share → Print.");return}
+    }catch(e){}
+  }
   try{window.print()}catch(e){invMsg("Couldn’t open print on this device.")}
 };
 /* ---------- customer messages ---------- */
